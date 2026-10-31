@@ -1,12 +1,22 @@
 using UnityEngine;
+using TMPro; // Required to access TextMeshPro components
 
 public class SaveManager : MonoBehaviour
 {
-    public SaveData saveData;
+    public SaveData saveData = new SaveData();
+    public TMP_InputField nameInputField; 
+
+    private void Start()
+    {
+        LoadGame();
+    }
 
     public void SaveGame()
     {
-        // set old save to new save
+        if (nameInputField != null)
+        {
+            saveData.playerName = nameInputField.text;
+        }
 
         string json = JsonUtility.ToJson(saveData);
         PlayerPrefs.SetString("GameSave", json);
@@ -18,10 +28,14 @@ public class SaveManager : MonoBehaviour
     {
         if (PlayerPrefs.HasKey("GameSave"))
         {
-            // Get JSON and convert back
             string json = PlayerPrefs.GetString("GameSave");
             saveData = JsonUtility.FromJson<SaveData>(json);
-            // set current to save
+            
+            if (nameInputField != null)
+            {
+                nameInputField.text = saveData.playerName;
+            }
+            
             Debug.Log("Game Loaded!");
         }
         else

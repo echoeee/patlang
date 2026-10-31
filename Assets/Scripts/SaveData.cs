@@ -1,7 +1,6 @@
 using System;
-using UnityEngine;
 
-public class SaveData : MonoBehaviour
+public class SaveData
 {
-    public String playerName;
+    public string playerName;
 }

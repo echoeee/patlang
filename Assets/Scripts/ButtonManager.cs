@@ -15,6 +15,6 @@ public class ButtonManager : MonoBehaviour
 
     public void changeToOptions()
     {
-        // Change to options
+        SceneManager.LoadSceneAsync("Options");
     }
 }
