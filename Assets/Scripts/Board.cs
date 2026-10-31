@@ -1,6 +1,7 @@
 using System;
 using Unity.Mathematics;
 using Unity.VisualScripting;
+using UnityEditor.Tilemaps;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UIElements;
@@ -87,6 +88,14 @@ public class Board : MonoBehaviour
 
     private void SubmitRow(Row row)
     {
+        if (!isValidWord(row.word))
+        {
+            // do something
+            return;
+        }
+
+        string remaining = word;
+
         for (int i = 0; i < row.tiles.Length; i++)
         {
             Tile tile = row.tiles[i];
@@ -94,12 +103,31 @@ public class Board : MonoBehaviour
             if (tile.letter == word[i])
             {
                 tile.SetState(correctState);
-            } else if (word.Contains(tile.letter))
-            {
-                tile.SetState(wrongSpotState);
-            } else
+                remaining = remaining.Remove(i, 1);
+                remaining = remaining.Insert(i, " ");
+            } else if (!word.Contains(tile.letter))
             {
                 tile.SetState(incorrectState);
+                
+            }
+        }
+
+        for (int i = 0; i < row.tiles.Length; i++)
+        {
+            Tile tile = row.tiles[i];
+            if (tile.state != correctState && tile.state != incorrectState)
+            {
+                if (remaining.Contains(tile.letter))
+                {
+                    tile.SetState(wrongSpotState);
+
+                    int index = remaining.IndexOf(tile.letter);
+                    remaining = remaining.Remove(index, 1);
+                    remaining = remaining.Insert(index, " ");
+                } else
+                {
+                    tile.SetState(incorrectState);
+                }
             }
         }
 
@@ -110,5 +138,18 @@ public class Board : MonoBehaviour
         {
             enabled = false;
         }
+    }
+
+    private bool isValidWord(string word)
+    {
+        for (int i = 0; i < validWords.Length; i++)
+        {
+            if(validWords[i] == word)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 }
