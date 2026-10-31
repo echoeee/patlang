@@ -1,6 +1,9 @@
+using System;
 using Unity.Mathematics;
+using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.UIElements;
 
 public class Board : MonoBehaviour
 {
@@ -8,6 +11,18 @@ public class Board : MonoBehaviour
 
     private int rowIndex;
     private int colIndex;
+
+    private String[] solutions;
+    private String[] validWords;
+
+    private String word;
+
+    [Header("States")]
+    public Tile.State emptyState;
+    public Tile.State occupiedState;
+    public Tile.State correctState;
+    public Tile.State wrongSpotState;
+    public Tile.State incorrectState;
 
     private void Awake()
     {
@@ -24,6 +39,27 @@ public class Board : MonoBehaviour
         if (Keyboard.current != null) Keyboard.current.onTextInput -= OnTextInput;
     }
 
+    private void Start()
+    {
+        LoadData();
+        SetRandomWord();
+    }
+
+    private void LoadData()
+    {
+        TextAsset textFile = (TextAsset)Resources.Load("official_wordle_all");
+        validWords = textFile.text.Split('\n');
+
+        textFile = (TextAsset)Resources.Load("official_wordle_common");
+        solutions = textFile.text.Split('\n');
+    }
+
+    private void SetRandomWord()
+    {
+        word = solutions[UnityEngine.Random.Range(0, solutions.Length - 1)];
+        word.ToLower().Trim();
+    }
+
     public void OnTextInput(char letter)
     {
         Row currentRow = rows[rowIndex];
@@ -32,16 +68,47 @@ public class Board : MonoBehaviour
         {
             colIndex = math.max(colIndex-1, 0);
             currentRow.tiles[colIndex].SetLetter('\0');
+            currentRow.tiles[colIndex].SetState(emptyState);
         } else if (colIndex >= currentRow.tiles.Length)
         {
-            // submit
+            if (Keyboard.current.enterKey.isPressed) {
+                SubmitRow(currentRow);
+            }
         } else
         {
             if (char.IsLetter(letter))
             {
                 currentRow.tiles[colIndex].SetLetter(letter);
+                currentRow.tiles[colIndex].SetState(occupiedState);
                 colIndex++;
             }
+        }
+    }
+
+    private void SubmitRow(Row row)
+    {
+        for (int i = 0; i < row.tiles.Length; i++)
+        {
+            Tile tile = row.tiles[i];
+
+            if (tile.letter == word[i])
+            {
+                tile.SetState(correctState);
+            } else if (word.Contains(tile.letter))
+            {
+                tile.SetState(wrongSpotState);
+            } else
+            {
+                tile.SetState(incorrectState);
+            }
+        }
+
+        rowIndex++;
+        colIndex = 0;
+
+        if (rowIndex >= rows.Length)
+        {
+            enabled = false;
         }
     }
 }
