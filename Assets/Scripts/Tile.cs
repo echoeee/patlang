@@ -24,7 +24,6 @@ public class Tile : MonoBehaviour
         text = GetComponentInChildren<TextMeshProUGUI>();
         fill = GetComponent<Image>();
         outline = GetComponent<Outline>();
-
     }
 
     public void SetLetter(char letter)
