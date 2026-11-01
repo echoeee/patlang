@@ -6,16 +6,22 @@ using UnityEngine;
 public class Board : MonoBehaviour
 {
     private Row[] rows;
+
     private string[] solutions;
     private string[] validWords;
+
     private string word;
+    private string definition;
+
     private int rowIndex;
     private int columnIndex;
+
     private bool gameOver;
     private bool isAnimating;
 
-    private VirtualKeyboardManager keyboardManager;
-    private PopupManager popupManager;
+    [SerializeField] private VirtualKeyboardManager keyboardManager;
+    [SerializeField] private PopupManager popupManager;
+    [SerializeField] private WordManager wordManager;
 
     [Header("States")]
     public Tile.State emptyState;
@@ -27,13 +33,9 @@ public class Board : MonoBehaviour
     private readonly string VALIDWORDS_FILE_NAME = "tagalog_all";
     private readonly string SOLUTIONS_FILE_NAME = "tagalog_common";
 
-    public Dictionary<string, string> WordDictionary { get; private set; }
-
     private void Awake()
     {
         rows = GetComponentsInChildren<Row>(true);
-        keyboardManager = FindAnyObjectByType<VirtualKeyboardManager>();
-        popupManager = FindAnyObjectByType<PopupManager>();
     }
 
     private void Start()
@@ -44,6 +46,9 @@ public class Board : MonoBehaviour
         if (solutions != null && solutions.Length > 0)
         {
             word = solutions[Random.Range(0, solutions.Length)].ToLower().Trim();
+            definition = wordManager.GetDefinition(word);
+
+            print($"{word} : {definition}");
         }
 
         ClearBoard();
