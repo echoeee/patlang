@@ -1,10 +1,7 @@
 using System;
 using Unity.Mathematics;
-using Unity.VisualScripting;
-using UnityEditor.Tilemaps;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using UnityEngine.UIElements;
 
 public class Board : MonoBehaviour
 {
@@ -24,6 +21,9 @@ public class Board : MonoBehaviour
     public Tile.State correctState;
     public Tile.State wrongSpotState;
     public Tile.State incorrectState;
+
+    public readonly String SOLUTIONS_FILE_NAME = "official_wordle_common";
+    public readonly String VALIDWORDS_FILE_NAME = "official_wordle_all";
 
     private void Awake()
     {
@@ -48,17 +48,17 @@ public class Board : MonoBehaviour
 
     private void LoadData()
     {
-        TextAsset textFile = (TextAsset)Resources.Load("official_wordle_all");
+        TextAsset textFile = (TextAsset)Resources.Load(VALIDWORDS_FILE_NAME);
         validWords = textFile.text.Split('\n');
 
-        textFile = (TextAsset)Resources.Load("official_wordle_common");
+        textFile = (TextAsset)Resources.Load(SOLUTIONS_FILE_NAME);
         solutions = textFile.text.Split('\n');
     }
 
     private void SetRandomWord()
     {
         word = solutions[UnityEngine.Random.Range(0, solutions.Length - 1)];
-        word.ToLower().Trim();
+        word = word.ToLower().Trim();
     }
 
     public void OnTextInput(char letter)
