@@ -12,7 +12,9 @@ public class Board : MonoBehaviour
     private int columnIndex;
     private bool gameOver;
     private bool isAnimating;
+
     private VirtualKeyboardManager keyboardManager;
+    private PopupManager popupManager;
 
     [Header("States")]
     public Tile.State emptyState;
@@ -24,7 +26,8 @@ public class Board : MonoBehaviour
     private void Awake()
     {
         rows = GetComponentsInChildren<Row>(true);
-        keyboardManager = FindObjectOfType<VirtualKeyboardManager>();
+        keyboardManager = FindAnyObjectByType<VirtualKeyboardManager>();
+        popupManager = FindAnyObjectByType<PopupManager>();
     }
 
     private void Start()
@@ -95,9 +98,18 @@ public class Board : MonoBehaviour
         if (gameOver || isAnimating || rowIndex >= rows.Length) return;
         Row row = rows[rowIndex];
 
-        if (columnIndex >= row.tiles.Length && IsValidWord(row.word))
+        if (columnIndex >= row.tiles.Length)
         {
-            StartCoroutine(SubmitRowRoutine(row));
+            if (IsValidWord(row.word))
+            {
+                StartCoroutine(SubmitRowRoutine(row));
+            } else
+            {
+                popupManager.createPopup("Invalid word");
+            }
+        } else
+        {
+            popupManager.createPopup("Word must have 5 letters");
         }
     }
 
