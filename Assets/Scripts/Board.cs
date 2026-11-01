@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 
@@ -23,6 +24,11 @@ public class Board : MonoBehaviour
     public Tile.State wrongSpotState;
     public Tile.State incorrectState;
 
+    private readonly string VALIDWORDS_FILE_NAME = "tagalog_all";
+    private readonly string SOLUTIONS_FILE_NAME = "tagalog_common";
+
+    public Dictionary<string, string> WordDictionary { get; private set; }
+
     private void Awake()
     {
         rows = GetComponentsInChildren<Row>(true);
@@ -32,8 +38,8 @@ public class Board : MonoBehaviour
 
     private void Start()
     {
-        validWords = Resources.Load<TextAsset>("official_wordle_all")?.text.Split('\n');
-        solutions = Resources.Load<TextAsset>("official_wordle_common")?.text.Split('\n');
+        validWords = Resources.Load<TextAsset>(VALIDWORDS_FILE_NAME)?.text.Split('\n');
+        solutions = Resources.Load<TextAsset>(SOLUTIONS_FILE_NAME)?.text.Split('\n');
 
         if (solutions != null && solutions.Length > 0)
         {

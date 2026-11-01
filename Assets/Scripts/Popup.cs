@@ -7,16 +7,9 @@ public class Popup : MonoBehaviour
 {
     [SerializeField] private CanvasGroup canvasGroup;
     [SerializeField] private TextMeshProUGUI text;
+    [SerializeField] private Animator animator;
 
-    private float fadeInTime = 0.25f;
-    private float fadeOutTime = 0.25f;
-
-    private void Awake()
-    {
-        canvasGroup.alpha = 0f;
-        canvasGroup.interactable = false;
-        canvasGroup.blocksRaycasts = false;
-    }
+    private int popupEnter = Animator.StringToHash("PopupEnter");
 
     public void showPopup(string message, float delay)
     {
@@ -26,24 +19,9 @@ public class Popup : MonoBehaviour
 
     private IEnumerator CloseAfterDelay(float delay)
     {
-        float elapsedTime = 0f;
-        while (elapsedTime < fadeInTime)
-        {
-            elapsedTime += Time.deltaTime;
-            canvasGroup.alpha = Mathf.Lerp(0f, 1f, elapsedTime / fadeInTime);
-            yield return null; 
-        }
-
+        animator.Play(popupEnter);
         yield return new WaitForSeconds(delay);
-
-        elapsedTime = 0f;
-        while (elapsedTime < fadeOutTime)
-        {
-            elapsedTime += Time.deltaTime;
-            canvasGroup.alpha = Mathf.Lerp(1f, 0f, elapsedTime / fadeOutTime);
-            yield return null; 
-        }
-
+        yield return new WaitUntil(() => animator.GetCurrentAnimatorStateInfo(0).normalizedTime >= 1.0f);
         Destroy(gameObject);
     }
 }
