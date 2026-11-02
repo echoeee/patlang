@@ -10,7 +10,9 @@ public class Board : MonoBehaviour
     private string[] validWords;
 
     private string word;
-    private string definition;
+    private string rawDefinitionEntry;
+    private string cleanDefinition;
+    private string partOfSpeech;
 
     private int rowIndex;
     private int columnIndex;
@@ -22,10 +24,11 @@ public class Board : MonoBehaviour
     [SerializeField] private WordManager wordManager;
 
     [Header("End Game UI References")]
-    [SerializeField] private GameObject endPopupPanel;    // The end popup card (word, definition, buttons)
+    [SerializeField] private GameObject endPopupPanel;
     [SerializeField] private TMP_Text endWordText;
+    [SerializeField] private TMP_Text endClassText;
     [SerializeField] private TMP_Text endDefinitionText;
-    [SerializeField] private GameObject viewResultsButton; // The "View Results" button that appears on the board view
+    [SerializeField] private GameObject viewResultsButton;
 
     [Header("States")]
     public Tile.State emptyState;
@@ -47,16 +50,81 @@ public class Board : MonoBehaviour
         validWords = Resources.Load<TextAsset>("tagalog_all")?.text.Split('\n');
         solutions = Resources.Load<TextAsset>("tagalog_common")?.text.Split('\n');
 
+        LoadNewWord();
+        ClearBoard();
+    }
+
+    private void LoadNewWord()
+    {
         if (solutions != null && solutions.Length > 0)
         {
             word = solutions[Random.Range(0, solutions.Length)].ToLower().Trim();
-            definition = wordManager != null ? wordManager.GetDefinition(word) : "No definition available.";
+
+            if (wordManager != null)
+            {
+                rawDefinitionEntry = wordManager.GetDefinition(word);
+            }
+            else
+            {
+                rawDefinitionEntry = "No definition available.";
+            }
+
+            ParseDefinitionAndParticiple(rawDefinitionEntry);
 
             print("Word: " + word);
-            print("Definition: " + definition);
+            print("Part of Speech: " + partOfSpeech);
+            print("Definition: " + cleanDefinition);
+        }
+    }
+
+    // Smarter parser that checks for grammar tags and strips them cleanly
+    private void ParseDefinitionAndParticiple(string entry)
+    {
+        if (string.IsNullOrEmpty(entry) || entry == "No definition available.")
+        {
+            partOfSpeech = "noun";
+            cleanDefinition = entry;
+            return;
         }
 
-        ClearBoard();
+        string lowerEntry = entry.ToLower().Trim();
+
+        // Check the beginning prefix of the definition string
+        if (lowerEntry.StartsWith("adv") || lowerEntry.Contains(" adv."))
+        {
+            partOfSpeech = "adverb";
+        }
+        else if (lowerEntry.StartsWith("pron") || lowerEntry.Contains(" pron."))
+        {
+            partOfSpeech = "pronoun";
+        }
+        else if (lowerEntry.StartsWith("adj") || lowerEntry.Contains(" adj."))
+        {
+            partOfSpeech = "adjective";
+        }
+        else
+        {
+            partOfSpeech = "noun";
+        }
+
+        // Clean up the text to remove the leading tag (e.g., "adv. 1. really..." becomes "1. really...")
+        int firstSpace = entry.IndexOf(' ');
+        if (firstSpace > 0)
+        {
+            string potentialTag = entry.Substring(0, firstSpace).Trim().ToLower();
+            if (potentialTag.Contains("adv") || potentialTag.Contains("pron") || potentialTag.Contains("adj") || potentialTag.Contains("n") || potentialTag.Contains("gram") || potentialTag.Contains("conj"))
+            {
+                cleanDefinition = entry.Substring(firstSpace + 1).Trim();
+            }
+            else
+            {
+                cleanDefinition = entry;
+            }
+        }
+        else
+        {
+            cleanDefinition = entry;
+        }
     }
 
     private void Update()
@@ -221,6 +289,14 @@ public class Board : MonoBehaviour
 
         if (rowIndex >= rows.Length)
         {
+            if (popupManager != null) popupManager.createPopup(
+                "Word was: " + word.ToUpper(),
+                2f,
+                new Color32(138, 43, 226, 255),
+                new Color32(138, 43, 226, 255),
+                2
+            );
+
             gameOver = true;
 
             if (SaveManager.Instance != null)
@@ -237,44 +313,37 @@ public class Board : MonoBehaviour
     private void ShowEndScreen()
     {
         if (endWordText != null) endWordText.text = word.ToUpper();
-        if (endDefinitionText != null) endDefinitionText.text = definition;
+        if (endClassText != null) endClassText.text = partOfSpeech;
+        if (endDefinitionText != null) endDefinitionText.text = cleanDefinition;
 
         if (endPopupPanel != null) endPopupPanel.SetActive(true);
         if (viewResultsButton != null) viewResultsButton.SetActive(false);
     }
 
-    // Called when clicking "View Stats" from the end popup
-    public void ViewStats()
+    public void ViewBoard()
     {
-        // Hide the end popup panel
         if (endPopupPanel != null) endPopupPanel.SetActive(false);
 
-        // Hide the virtual keyboard UI
         if (keyboardManager != null)
         {
             keyboardManager.gameObject.SetActive(false);
         }
 
-        // Show the "View Results" button so the player can go back
         if (viewResultsButton != null)
         {
             viewResultsButton.SetActive(true);
         }
     }
 
-    // Called when clicking "View Results" from the board view
     public void ViewResults()
     {
-        // Show the end popup panel again
         if (endPopupPanel != null) endPopupPanel.SetActive(true);
 
-        // Bring back the virtual keyboard UI
         if (keyboardManager != null)
         {
             keyboardManager.gameObject.SetActive(true);
         }
 
-        // Hide the "View Results" button
         if (viewResultsButton != null)
         {
             viewResultsButton.SetActive(false);
@@ -286,22 +355,13 @@ public class Board : MonoBehaviour
         if (endPopupPanel != null) endPopupPanel.SetActive(false);
         if (viewResultsButton != null) viewResultsButton.SetActive(false);
 
-        // Bring back keyboard if it was hidden
         if (keyboardManager != null)
         {
             keyboardManager.gameObject.SetActive(true);
             keyboardManager.ResetKeyboard();
         }
 
-        if (solutions != null && solutions.Length > 0)
-        {
-            word = solutions[Random.Range(0, solutions.Length)].ToLower().Trim();
-            definition = wordManager != null ? wordManager.GetDefinition(word) : "No definition available.";
-
-            print("New Word: " + word);
-            print("Definition: " + definition);
-        }
-
+        LoadNewWord();
         ClearBoard();
     }
 

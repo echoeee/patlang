@@ -545,6 +545,7 @@ MonoBehaviour:
   wordManager: {fileID: 57664162}
   endPopupPanel: {fileID: 1891532724}
   endWordText: {fileID: 205706492}
+  endClassText: {fileID: 199044351}
   endDefinitionText: {fileID: 659818911}
   viewResultsButton: {fileID: 560579691}
   emptyState:
@@ -1041,7 +1042,7 @@ MonoBehaviour:
       m_Calls:
       - m_Target: {fileID: 57664160}
         m_TargetAssemblyTypeName: Board, Assembly-CSharp
-        m_MethodName: ViewStats
+        m_MethodName: ViewBoard
         m_Mode: 1
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
