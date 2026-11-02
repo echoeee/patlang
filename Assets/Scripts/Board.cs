@@ -42,7 +42,7 @@ public class Board : MonoBehaviour
         {
             word = solutions[Random.Range(0, solutions.Length)].ToLower().Trim();
             definition = wordManager.GetDefinition(word);
-            
+
             print("Word: " + word);
             print("Definition: " + definition);
         }
@@ -108,8 +108,8 @@ public class Board : MonoBehaviour
         if (columnIndex < row.tiles.Length)
         {
             if (popupManager != null) popupManager.createPopup(
-                "Word must have 5 letters", 
-                1f, 
+                "Word must have 5 letters",
+                1f,
                 null,
                 null,
                 1
@@ -121,8 +121,8 @@ public class Board : MonoBehaviour
         if (!IsValidWord(row.word))
         {
             if (popupManager != null) popupManager.createPopup(
-                "Invalid Word", 
-                1f, 
+                "Invalid Word",
+                1f,
                 new Color32(181, 159, 59, 255),
                 new Color32(181, 159, 59, 255),
                 1
@@ -189,12 +189,18 @@ public class Board : MonoBehaviour
         if (HasWon(row))
         {
             if (popupManager != null) popupManager.createPopup(
-                "Guessed", 
-                1f, 
+                "Guessed",
+                1f,
                 new Color32(83, 141, 78, 255),
                 new Color32(83, 141, 78, 255),
                 2
             );
+
+            if (SaveManager.Instance != null)
+            {
+                SaveManager.Instance.RecordWin();
+            }
+
             gameOver = true;
             isAnimating = false;
             yield break;
@@ -206,6 +212,11 @@ public class Board : MonoBehaviour
         if (rowIndex >= rows.Length)
         {
             gameOver = true;
+
+            if (SaveManager.Instance != null)
+            {
+                SaveManager.Instance.RecordLoss();
+            }
         }
 
         isAnimating = false;
