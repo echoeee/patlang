@@ -9,6 +9,7 @@ public class VirtualKeyboardManager : MonoBehaviour
     private Board board;
     private Dictionary<char, Button> keys = new Dictionary<char, Button>();
     private Dictionary<char, Tile.State> states = new Dictionary<char, Tile.State>();
+    private Dictionary<Button, Color> originalButtonColors = new Dictionary<Button, Color>();
 
     void Awake()
     {
@@ -16,6 +17,12 @@ public class VirtualKeyboardManager : MonoBehaviour
 
         foreach (Button btn in GetComponentsInChildren<Button>(true))
         {
+            Image img = btn.GetComponent<Image>();
+            if (img != null && !originalButtonColors.ContainsKey(btn))
+            {
+                originalButtonColors.Add(btn, img.color);
+            }
+
             TextMeshProUGUI t = btn.GetComponentInChildren<TextMeshProUGUI>();
             if (t != null && t.text.Length == 1)
             {
@@ -83,5 +90,22 @@ public class VirtualKeyboardManager : MonoBehaviour
 
         Image img = btn.GetComponent<Image>();
         if (img != null) img.color = newState.fillColor;
+    }
+
+    public void ResetKeyboard()
+    {
+        states.Clear();
+
+        foreach (KeyValuePair<Button, Color> kvp in originalButtonColors)
+        {
+            if (kvp.Key != null)
+            {
+                Image img = kvp.Key.GetComponent<Image>();
+                if (img != null)
+                {
+                    img.color = kvp.Value;
+                }
+            }
+        }
     }
 }
