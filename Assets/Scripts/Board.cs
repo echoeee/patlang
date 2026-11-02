@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.Text.RegularExpressions;
 using TMPro;
 using UnityEngine;
 
@@ -38,6 +39,16 @@ public class Board : MonoBehaviour
     public Tile.State wrongSpotState;
     public Tile.State incorrectState;
 
+    private static readonly Regex EntryHeaderRegex = new Regex(
+        @"^\s*(?:[a-zA-Z]+(?:[,;]\s*[a-zA-Z]+)*!?\s+)?(?:\([^)]+\)\s+)?(?<posBlock>(?:\d+\.\s*,\s*)*(?:\d+\.\s*)?(?:pron\.|conj\.|expr\.|gram\.|interrog\.|intrj\.|idiom\.|prep\.|adv\.|adj\.|v\.|n\.)(?:[,;]\s*(?:\d+\.\s*)*[a-z]+\.?)*)\s*",
+        RegexOptions.IgnoreCase | RegexOptions.Compiled
+    );
+
+    private static readonly Regex PrimaryPosRegex = new Regex(
+        @"\b(pron|conj|expr|gram|interrog|intrj|idiom|prep|adv|adj|v|n)\.",
+        RegexOptions.IgnoreCase | RegexOptions.Compiled
+    );
+
     private void Awake()
     {
         rows = GetComponentsInChildren<Row>(true);
@@ -70,7 +81,7 @@ public class Board : MonoBehaviour
                 rawDefinitionEntry = "No definition available.";
             }
 
-            ParseDefinitionAndParticiple(rawDefinitionEntry);
+            ParseDef(rawDefinitionEntry);
 
             print("Word: " + word);
             print("Part of Speech: " + partOfSpeech);
@@ -78,54 +89,55 @@ public class Board : MonoBehaviour
         }
     }
 
-    // Smarter parser that checks for grammar tags and strips them cleanly
-    private void ParseDefinitionAndParticiple(string entry)
+    private void ParseDef(string entry)
     {
-        if (string.IsNullOrEmpty(entry) || entry == "No definition available.")
+        if (string.IsNullOrWhiteSpace(entry) || 
+            entry == "No definition available." || 
+            entry == "Definition not found.")
         {
-            partOfSpeech = "noun";
-            cleanDefinition = entry;
+            partOfSpeech = "";
+            cleanDefinition = entry ?? "";
             return;
         }
 
-        string lowerEntry = entry.ToLower().Trim();
+        Match headerMatch = EntryHeaderRegex.Match(entry);
 
-        // Check the beginning prefix of the definition string
-        if (lowerEntry.StartsWith("adv") || lowerEntry.Contains(" adv."))
+        if (headerMatch.Success)
         {
-            partOfSpeech = "adverb";
-        }
-        else if (lowerEntry.StartsWith("pron") || lowerEntry.Contains(" pron."))
-        {
-            partOfSpeech = "pronoun";
-        }
-        else if (lowerEntry.StartsWith("adj") || lowerEntry.Contains(" adj."))
-        {
-            partOfSpeech = "adjective";
+            string posBlock = headerMatch.Groups["posBlock"].Value;
+            Match primaryPos = PrimaryPosRegex.Match(posBlock);
+
+            partOfSpeech = primaryPos.Success
+                ? MapTagToFullName(primaryPos.Groups[1].Value.ToLowerInvariant())
+                : "";
+
+            cleanDefinition = entry.Substring(headerMatch.Length).Trim();
         }
         else
         {
-            partOfSpeech = "noun";
+            partOfSpeech = "";
+            cleanDefinition = entry.Trim();
         }
+    }
 
-        // Clean up the text to remove the leading tag (e.g., "adv. 1. really..." becomes "1. really...")
-        int firstSpace = entry.IndexOf(' ');
-        if (firstSpace > 0)
+    private string MapTagToFullName(string tag)
+    {
+        return tag switch
         {
-            string potentialTag = entry.Substring(0, firstSpace).Trim().ToLower();
-            if (potentialTag.Contains("adv") || potentialTag.Contains("pron") || potentialTag.Contains("adj") || potentialTag.Contains("n") || potentialTag.Contains("gram") || potentialTag.Contains("conj"))
-            {
-                cleanDefinition = entry.Substring(firstSpace + 1).Trim();
-            }
-            else
-            {
-                cleanDefinition = entry;
-            }
-        }
-        else
-        {
-            cleanDefinition = entry;
-        }
+            "adv"      => "adverb",
+            "pron"     => "pronoun",
+            "adj"      => "adjective",
+            "conj"     => "conjunction",
+            "expr"     => "expression",
+            "gram"     => "gram",
+            "prep"     => "preposition",
+            "interrog" => "interrogative",
+            "intrj"    => "interjection",
+            "idiom"    => "idiom",
+            "v"        => "verb",
+            "n"        => "noun",
+            _          => ""
+        };
     }
 
     private void Update()
