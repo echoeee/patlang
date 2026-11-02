@@ -1,6 +1,3 @@
 To-do:
 - Stats Screen
 - Tutorial Window
-
-???
-- Animations?

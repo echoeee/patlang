@@ -1,0 +1,5 @@
+fill rgb(18, 18, 19)
+outline rgb(58, 58, 60)
+
+correct rgb(83, 141, 78)
+wrong spot rgb(181, 159, 59)

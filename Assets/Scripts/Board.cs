@@ -101,14 +101,26 @@ public class Board : MonoBehaviour
 
         if (columnIndex < row.tiles.Length)
         {
-            if (popupManager != null) popupManager.createPopup("Word must have 5 letters");
+            if (popupManager != null) popupManager.createPopup(
+                "Word must have 5 letters", 
+                1f, 
+                null,
+                null,
+                1
+            );
             return;
         }
 
+
         if (!IsValidWord(row.word))
         {
-            Color red = new Color32(217, 83, 79, 255);
-            if (popupManager != null) popupManager.createPopup("Invalid Word", red);
+            if (popupManager != null) popupManager.createPopup(
+                "Invalid Word", 
+                1f, 
+                new Color32(181, 159, 59, 255),
+                new Color32(181, 159, 59, 255),
+                1
+            );
             return;
         }
 
@@ -170,8 +182,13 @@ public class Board : MonoBehaviour
 
         if (HasWon(row))
         {
-            Color green = new Color32(106, 170, 100, 255);
-            if (popupManager != null) popupManager.createPopup("Guessed", green);
+            if (popupManager != null) popupManager.createPopup(
+                "Guessed", 
+                1f, 
+                new Color32(83, 141, 78, 255),
+                new Color32(83, 141, 78, 255),
+                2
+            );
             gameOver = true;
             isAnimating = false;
             yield break;
