@@ -14,18 +14,19 @@ public class Board : MonoBehaviour
 
     private int rowIndex;
     private int columnIndex;
+
     private bool gameOver;
     private bool isAnimating;
 
     [SerializeField] private VirtualKeyboardManager keyboardManager;
     [SerializeField] private PopupManager popupManager;
     [SerializeField] private WordManager wordManager;
+    [SerializeField] private PanelManager panelManager;
 
-    [Header("End Game UI References")]
-    [SerializeField] private GameObject endPopupPanel;    // The end popup card (word, definition, buttons)
+    [SerializeField] private GameObject endPopupPanel;
     [SerializeField] private TMP_Text endWordText;
     [SerializeField] private TMP_Text endDefinitionText;
-    [SerializeField] private GameObject viewResultsButton; // The "View Results" button that appears on the board view
+    [SerializeField] private GameObject viewResultsButton;
 
     [Header("States")]
     public Tile.State emptyState;
@@ -212,6 +213,7 @@ public class Board : MonoBehaviour
 
             gameOver = true;
             isAnimating = false;
+
             ShowEndScreen();
             yield break;
         }
@@ -239,58 +241,26 @@ public class Board : MonoBehaviour
         if (endWordText != null) endWordText.text = word.ToUpper();
         if (endDefinitionText != null) endDefinitionText.text = definition;
 
-        if (endPopupPanel != null) endPopupPanel.SetActive(true);
-        if (viewResultsButton != null) viewResultsButton.SetActive(false);
-    }
+        panelManager.OpenEnd();
 
-    // Called when clicking "View Stats" from the end popup
-    public void ViewStats()
-    {
-        // Hide the end popup panel
-        if (endPopupPanel != null) endPopupPanel.SetActive(false);
+        if (viewResultsButton != null) viewResultsButton.SetActive(true);
 
-        // Hide the virtual keyboard UI
         if (keyboardManager != null)
         {
             keyboardManager.gameObject.SetActive(false);
-        }
-
-        // Show the "View Results" button so the player can go back
-        if (viewResultsButton != null)
-        {
-            viewResultsButton.SetActive(true);
-        }
-    }
-
-    // Called when clicking "View Results" from the board view
-    public void ViewResults()
-    {
-        // Show the end popup panel again
-        if (endPopupPanel != null) endPopupPanel.SetActive(true);
-
-        // Bring back the virtual keyboard UI
-        if (keyboardManager != null)
-        {
-            keyboardManager.gameObject.SetActive(true);
-        }
-
-        // Hide the "View Results" button
-        if (viewResultsButton != null)
-        {
-            viewResultsButton.SetActive(false);
+            keyboardManager.ResetKeyboard();
         }
     }
 
     public void PlayAgain()
-    {
-        if (endPopupPanel != null) endPopupPanel.SetActive(false);
+    {   
+        panelManager.ClosePanel();
+
         if (viewResultsButton != null) viewResultsButton.SetActive(false);
 
-        // Bring back keyboard if it was hidden
         if (keyboardManager != null)
         {
             keyboardManager.gameObject.SetActive(true);
-            keyboardManager.ResetKeyboard();
         }
 
         if (solutions != null && solutions.Length > 0)

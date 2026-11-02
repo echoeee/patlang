@@ -49,7 +49,6 @@ public class SaveManager : MonoBehaviour
 
         SaveGame();
         UpdateUI();
-        Debug.Log(">>> WIN RECORDED! Total Completed: " + saveData.gamesPlayed);
     }
 
     public void RecordLoss()
@@ -59,7 +58,6 @@ public class SaveManager : MonoBehaviour
 
         SaveGame();
         UpdateUI();
-        Debug.Log(">>> LOSS RECORDED! Total Completed: " + saveData.gamesPlayed);
     }
 
     public void UpdateUI()
@@ -81,7 +79,6 @@ public class SaveManager : MonoBehaviour
         string json = JsonUtility.ToJson(saveData);
         PlayerPrefs.SetString("GameSave", json);
         PlayerPrefs.Save();
-        print("Data saved successfully.");
     }
 
     public void LoadGame()
@@ -90,12 +87,9 @@ public class SaveManager : MonoBehaviour
         {
             string json = PlayerPrefs.GetString("GameSave");
             saveData = JsonUtility.FromJson<SaveData>(json);
-
-            Debug.Log("Game Loaded!");
         }
         else
         {
-            Debug.Log("No save file found, creating a new one.");
             saveData = new SaveData();
             SaveGame();
         }
