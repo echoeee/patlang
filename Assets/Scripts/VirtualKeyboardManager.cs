@@ -12,7 +12,7 @@ public class VirtualKeyboardManager : MonoBehaviour
 
     void Awake()
     {
-        board = FindObjectOfType<Board>();
+        board = FindAnyObjectByType<Board>();
 
         foreach (Button btn in GetComponentsInChildren<Button>(true))
         {

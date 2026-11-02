@@ -14,9 +14,9 @@ public class Board : MonoBehaviour
     private bool gameOver;
     private bool isAnimating;
 
-    public VirtualKeyboardManager keyboardManager;
-    public PopupManager popupManager;
-    public WordManager wordManager;
+    [SerializeField] private VirtualKeyboardManager keyboardManager;
+    [SerializeField] private PopupManager popupManager;
+    [SerializeField] private WordManager wordManager;
 
     [Header("States")]
     public Tile.State emptyState;
@@ -25,12 +25,12 @@ public class Board : MonoBehaviour
     public Tile.State wrongSpotState;
     public Tile.State incorrectState;
 
-    void Awake()
+    private void Awake()
     {
         rows = GetComponentsInChildren<Row>(true);
     }
 
-    void Start()
+    private void Start()
     {
         validWords = Resources.Load<TextAsset>("tagalog_all")?.text.Split('\n');
         solutions = Resources.Load<TextAsset>("tagalog_common")?.text.Split('\n');
@@ -44,7 +44,7 @@ public class Board : MonoBehaviour
         ClearBoard();
     }
 
-    void Update()
+    private void Update()
     {
         if (gameOver || isAnimating || rows == null || rowIndex >= rows.Length) return;
 
@@ -108,14 +108,14 @@ public class Board : MonoBehaviour
         if (!IsValidWord(row.word))
         {
             Color red = new Color32(217, 83, 79, 255);
-            if (popupManager != null) popupManager.createPopup("Invalid Word", 1.5f, red);
+            if (popupManager != null) popupManager.createPopup("Invalid Word", red);
             return;
         }
 
         StartCoroutine(SubmitRowRoutine(row));
     }
 
-    IEnumerator SubmitRowRoutine(Row row)
+    private IEnumerator SubmitRowRoutine(Row row)
     {
         isAnimating = true;
         string remaining = word;
@@ -171,7 +171,7 @@ public class Board : MonoBehaviour
         if (HasWon(row))
         {
             Color green = new Color32(106, 170, 100, 255);
-            if (popupManager != null) popupManager.createPopup("Guessed", 1.5f, green);
+            if (popupManager != null) popupManager.createPopup("Guessed", green);
             gameOver = true;
             isAnimating = false;
             yield break;

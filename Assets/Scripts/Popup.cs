@@ -14,16 +14,16 @@ public class Popup : MonoBehaviour
         bg = GetComponent<Image>();
     }
 
-    public void showPopup(string message, float delay, Color bgColor)
+    public void showPopup(string message, Color bgColor)
     {
-        if (txt != null) txt.text = message;
+        txt.text = message;
         if (bg != null) bg.color = bgColor;
-        StartCoroutine(Hide(delay));
+        StartCoroutine(Hide());
     }
 
-    IEnumerator Hide(float delay)
+    IEnumerator Hide()
     {
-        yield return new WaitForSeconds(delay);
+        yield return new WaitForSeconds(1f);
         Destroy(gameObject);
     }
 }
