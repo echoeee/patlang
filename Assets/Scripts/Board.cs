@@ -8,7 +8,10 @@ public class Board : MonoBehaviour
     private Row[] rows;
     private string[] solutions;
     private string[] validWords;
+
     private string word;
+    private string definition;
+
     private int rowIndex;
     private int columnIndex;
     private bool gameOver;
@@ -38,7 +41,10 @@ public class Board : MonoBehaviour
         if (solutions != null && solutions.Length > 0)
         {
             word = solutions[Random.Range(0, solutions.Length)].ToLower().Trim();
+            definition = wordManager.GetDefinition(word);
+            
             print("Word: " + word);
+            print("Definition: " + definition);
         }
 
         ClearBoard();
