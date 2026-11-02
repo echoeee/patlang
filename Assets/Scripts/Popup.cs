@@ -1,27 +1,29 @@
-using System;
 using System.Collections;
 using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 public class Popup : MonoBehaviour
 {
-    [SerializeField] private CanvasGroup canvasGroup;
-    [SerializeField] private TextMeshProUGUI text;
-    [SerializeField] private Animator animator;
+    private TextMeshProUGUI txt;
+    private Image bg;
 
-    private int popupEnter = Animator.StringToHash("PopupEnter");
-
-    public void showPopup(string message, float delay)
+    void Awake()
     {
-        text.text = message;
-        StartCoroutine(CloseAfterDelay(delay));
+        txt = GetComponentInChildren<TextMeshProUGUI>();
+        bg = GetComponent<Image>();
     }
 
-    private IEnumerator CloseAfterDelay(float delay)
+    public void showPopup(string message, float delay, Color bgColor)
     {
-        animator.Play(popupEnter);
+        if (txt != null) txt.text = message;
+        if (bg != null) bg.color = bgColor;
+        StartCoroutine(Hide(delay));
+    }
+
+    IEnumerator Hide(float delay)
+    {
         yield return new WaitForSeconds(delay);
-        yield return new WaitUntil(() => animator.GetCurrentAnimatorStateInfo(0).normalizedTime >= 1.0f);
         Destroy(gameObject);
     }
 }

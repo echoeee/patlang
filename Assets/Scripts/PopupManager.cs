@@ -2,12 +2,13 @@ using UnityEngine;
 
 public class PopupManager : MonoBehaviour
 {
-    [SerializeField] private GameObject popupPrefab;
-    [SerializeField] private Transform canvasParent;
+    public GameObject popupPrefab;
+    public Transform canvasParent;
 
-    public void createPopup(string message, float delay = 1f)
+    public void createPopup(string message, float delay = 1f, Color? bgColor = null)
     {
-        GameObject popupInstance = Instantiate(popupPrefab, canvasParent, false);
-        popupInstance.GetComponent<Popup>().showPopup(message, delay);
+        GameObject obj = Instantiate(popupPrefab, canvasParent, false);
+        Color col = bgColor ?? new Color32(40, 40, 40, 230);
+        obj.GetComponent<Popup>().showPopup(message, delay, col);
     }
 }

@@ -14,7 +14,7 @@ public class Row : MonoBehaviour
         }
     }
 
-    private void Awake()
+    void Awake()
     {
         tiles = GetComponentsInChildren<Tile>();
     }

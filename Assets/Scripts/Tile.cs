@@ -18,9 +18,9 @@ public class Tile : MonoBehaviour
     private TextMeshProUGUI text;
     private Image fill;
     private Outline outline;
-    private Coroutine animRoutine;
+    private Coroutine routine;
 
-    private void Awake()
+    void Awake()
     {
         text = GetComponentInChildren<TextMeshProUGUI>();
         fill = GetComponent<Image>();
@@ -43,68 +43,61 @@ public class Tile : MonoBehaviour
 
     public void Pop()
     {
-        if (animRoutine != null) StopCoroutine(animRoutine);
-        animRoutine = StartCoroutine(PopRoutine());
+        if (routine != null) StopCoroutine(routine);
+        transform.localScale = Vector3.one;
+        routine = StartCoroutine(PopRoutine());
     }
 
-    private IEnumerator PopRoutine()
+    IEnumerator PopRoutine()
     {
-        Vector3 originalScale = Vector3.one;
-        Vector3 punchScale = Vector3.one * 1.2f;
-
-        float duration = 0.075f;
-        float elapsed = 0f;
-
-        while (elapsed < duration)
+        float t = 0f;
+        while (t < 0.075f)
         {
-            elapsed += Time.deltaTime;
-            transform.localScale = Vector3.Lerp(originalScale, punchScale, elapsed / duration);
+            t += Time.deltaTime;
+            transform.localScale = Vector3.Lerp(Vector3.one, Vector3.one * 1.2f, t / 0.075f);
             yield return null;
         }
 
-        elapsed = 0f;
-        while (elapsed < duration)
+        t = 0f;
+        while (t < 0.075f)
         {
-            elapsed += Time.deltaTime;
-            transform.localScale = Vector3.Lerp(punchScale, originalScale, elapsed / duration);
+            t += Time.deltaTime;
+            transform.localScale = Vector3.Lerp(Vector3.one * 1.2f, Vector3.one, t / 0.075f);
             yield return null;
         }
 
-        transform.localScale = originalScale;
+        transform.localScale = Vector3.one;
     }
 
     public void Flip(State targetState, float delay)
     {
-        if (animRoutine != null) StopCoroutine(animRoutine);
-        animRoutine = StartCoroutine(FlipRoutine(targetState, delay));
+        if (routine != null) StopCoroutine(routine);
+        transform.localScale = Vector3.one;
+        routine = StartCoroutine(FlipRoutine(targetState, delay));
     }
 
-    private IEnumerator FlipRoutine(State targetState, float delay)
+    IEnumerator FlipRoutine(State targetState, float delay)
     {
         yield return new WaitForSeconds(delay);
 
-        float duration = 0.2f;
-        float elapsed = 0f;
-        Vector3 originalScale = transform.localScale;
-        Vector3 targetScale = new Vector3(originalScale.x, 0f, originalScale.z);
-
-        while (elapsed < duration)
+        float t = 0f;
+        while (t < 0.2f)
         {
-            elapsed += Time.deltaTime;
-            transform.localScale = Vector3.Lerp(originalScale, targetScale, elapsed / duration);
+            t += Time.deltaTime;
+            transform.localScale = Vector3.Lerp(Vector3.one, new Vector3(1f, 0f, 1f), t / 0.2f);
             yield return null;
         }
 
         SetState(targetState);
 
-        elapsed = 0f;
-        while (elapsed < duration)
+        t = 0f;
+        while (t < 0.2f)
         {
-            elapsed += Time.deltaTime;
-            transform.localScale = Vector3.Lerp(targetScale, originalScale, elapsed / duration);
+            t += Time.deltaTime;
+            transform.localScale = Vector3.Lerp(new Vector3(1f, 0f, 1f), Vector3.one, t / 0.2f);
             yield return null;
         }
 
-        transform.localScale = originalScale;
+        transform.localScale = Vector3.one;
     }
 }

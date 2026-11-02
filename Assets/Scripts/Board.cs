@@ -6,22 +6,17 @@ using UnityEngine;
 public class Board : MonoBehaviour
 {
     private Row[] rows;
-
     private string[] solutions;
     private string[] validWords;
-
     private string word;
-    private string definition;
-
     private int rowIndex;
     private int columnIndex;
-
     private bool gameOver;
     private bool isAnimating;
 
-    [SerializeField] private VirtualKeyboardManager keyboardManager;
-    [SerializeField] private PopupManager popupManager;
-    [SerializeField] private WordManager wordManager;
+    public VirtualKeyboardManager keyboardManager;
+    public PopupManager popupManager;
+    public WordManager wordManager;
 
     [Header("States")]
     public Tile.State emptyState;
@@ -30,31 +25,26 @@ public class Board : MonoBehaviour
     public Tile.State wrongSpotState;
     public Tile.State incorrectState;
 
-    private readonly string VALIDWORDS_FILE_NAME = "tagalog_all";
-    private readonly string SOLUTIONS_FILE_NAME = "tagalog_common";
-
-    private void Awake()
+    void Awake()
     {
         rows = GetComponentsInChildren<Row>(true);
     }
 
-    private void Start()
+    void Start()
     {
-        validWords = Resources.Load<TextAsset>(VALIDWORDS_FILE_NAME)?.text.Split('\n');
-        solutions = Resources.Load<TextAsset>(SOLUTIONS_FILE_NAME)?.text.Split('\n');
+        validWords = Resources.Load<TextAsset>("tagalog_all")?.text.Split('\n');
+        solutions = Resources.Load<TextAsset>("tagalog_common")?.text.Split('\n');
 
         if (solutions != null && solutions.Length > 0)
         {
             word = solutions[Random.Range(0, solutions.Length)].ToLower().Trim();
-            definition = wordManager.GetDefinition(word);
-
-            print($"{word} : {definition}");
+            print("Word: " + word);
         }
 
         ClearBoard();
     }
 
-    private void Update()
+    void Update()
     {
         if (gameOver || isAnimating || rows == null || rowIndex >= rows.Length) return;
 
@@ -68,12 +58,12 @@ public class Board : MonoBehaviour
         }
         else
         {
-            for (int i = 0; i <= 25; i++)
+            for (int i = 0; i < 26; i++)
             {
                 if (Input.GetKeyDown(KeyCode.A + i))
                 {
                     char letter = (char)('a' + i);
-                    keyboardManager?.HighlightKey(letter);
+                    if (keyboardManager != null) keyboardManager.HighlightKey(letter);
                     OnCharClicked(letter);
                     break;
                 }
@@ -106,80 +96,82 @@ public class Board : MonoBehaviour
 
     public void OnEnterClicked()
     {
-        if (gameOver || isAnimating || rowIndex >= rows.Length) return;
+        if (gameOver || isAnimating || rows == null || rowIndex >= rows.Length) return;
         Row row = rows[rowIndex];
 
-        if (columnIndex >= row.tiles.Length)
+        if (columnIndex < row.tiles.Length)
         {
-            if (IsValidWord(row.word))
-            {
-                StartCoroutine(SubmitRowRoutine(row));
-            } else
-            {
-                popupManager.createPopup("Invalid word");
-            }
-        } else
-        {
-            popupManager.createPopup("Word must have 5 letters");
+            if (popupManager != null) popupManager.createPopup("Word must have 5 letters");
+            return;
         }
+
+        if (!IsValidWord(row.word))
+        {
+            Color red = new Color32(217, 83, 79, 255);
+            if (popupManager != null) popupManager.createPopup("Invalid Word", 1.5f, red);
+            return;
+        }
+
+        StartCoroutine(SubmitRowRoutine(row));
     }
 
-    private IEnumerator SubmitRowRoutine(Row row)
+    IEnumerator SubmitRowRoutine(Row row)
     {
         isAnimating = true;
         string remaining = word;
-        Tile.State[] calculatedStates = new Tile.State[row.tiles.Length];
+        Tile.State[] states = new Tile.State[row.tiles.Length];
 
         for (int i = 0; i < row.tiles.Length; i++)
         {
-            Tile tile = row.tiles[i];
-            if (char.ToLower(tile.letter) == word[i])
+            char c = char.ToLower(row.tiles[i].letter);
+            if (c == word[i])
             {
-                calculatedStates[i] = correctState;
+                states[i] = correctState;
                 remaining = remaining.Remove(i, 1).Insert(i, " ");
             }
-            else if (!word.Contains(char.ToLower(tile.letter)))
+            else if (!word.Contains(c))
             {
-                calculatedStates[i] = incorrectState;
+                states[i] = incorrectState;
             }
         }
 
         for (int i = 0; i < row.tiles.Length; i++)
         {
-            Tile tile = row.tiles[i];
-            if (calculatedStates[i] == null)
+            if (states[i] == null)
             {
-                char letter = char.ToLower(tile.letter);
-                if (remaining.Contains(letter))
+                char c = char.ToLower(row.tiles[i].letter);
+                if (remaining.Contains(c))
                 {
-                    calculatedStates[i] = wrongSpotState;
-                    int index = remaining.IndexOf(letter);
-                    remaining = remaining.Remove(index, 1).Insert(index, " ");
+                    states[i] = wrongSpotState;
+                    int idx = remaining.IndexOf(c);
+                    remaining = remaining.Remove(idx, 1).Insert(idx, " ");
                 }
                 else
                 {
-                    calculatedStates[i] = incorrectState;
+                    states[i] = incorrectState;
                 }
             }
         }
 
         for (int i = 0; i < row.tiles.Length; i++)
         {
-            row.tiles[i].Flip(calculatedStates[i], i * 0.2f);
+            row.tiles[i].Flip(states[i], i * 0.2f);
         }
 
         yield return new WaitForSeconds(row.tiles.Length * 0.2f + 0.4f);
 
         if (keyboardManager != null)
         {
-            foreach (Tile tile in row.tiles)
+            foreach (Tile t in row.tiles)
             {
-                keyboardManager.UpdateKeyState(tile.letter, tile.state, correctState, wrongSpotState);
+                keyboardManager.UpdateKeyState(t.letter, t.state, correctState, wrongSpotState);
             }
         }
 
         if (HasWon(row))
         {
+            Color green = new Color32(106, 170, 100, 255);
+            if (popupManager != null) popupManager.createPopup("Guessed", 1.5f, green);
             gameOver = true;
             isAnimating = false;
             yield break;
@@ -196,38 +188,36 @@ public class Board : MonoBehaviour
         isAnimating = false;
     }
 
-    private bool HasWon(Row row)
+    bool HasWon(Row row)
     {
-        foreach (Tile tile in row.tiles)
+        foreach (Tile t in row.tiles)
         {
-            if (tile.state != correctState) return false;
+            if (t.state != correctState) return false;
         }
         return true;
     }
 
-    private void ClearBoard()
+    void ClearBoard()
     {
         if (rows == null) return;
-
-        foreach (Row row in rows)
+        foreach (Row r in rows)
         {
-            foreach (Tile tile in row.tiles)
+            foreach (Tile t in r.tiles)
             {
-                tile.SetLetter('\0');
-                tile.SetState(emptyState);
+                t.SetLetter('\0');
+                t.SetState(emptyState);
             }
         }
-
         rowIndex = 0;
         columnIndex = 0;
         gameOver = false;
         isAnimating = false;
     }
 
-    private bool IsValidWord(string targetWord)
+    bool IsValidWord(string target)
     {
         if (validWords == null) return false;
-        string formatted = targetWord.ToLower().Trim();
+        string formatted = target.ToLower().Trim();
         foreach (string w in validWords)
         {
             if (w.Trim() == formatted) return true;
