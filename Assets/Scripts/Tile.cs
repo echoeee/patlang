@@ -37,13 +37,25 @@ public class Tile : MonoBehaviour
     public void SetState(State newState)
     {
         state = newState;
-        if (fill != null) fill.color = state.fillColor;
-        if (outline != null) outline.effectColor = state.outlineColor;
+
+        if (fill != null)
+        {
+            fill.color = state.fillColor;
+        }
+
+        if (outline != null)
+        {
+            outline.effectColor = state.outlineColor;
+        }
     }
 
     public void Pop()
     {
-        if (routine != null) StopCoroutine(routine);
+        if (routine != null)
+        {
+            StopCoroutine(routine);
+        }
+
         transform.localScale = Vector3.one;
         routine = StartCoroutine(PopRoutine());
     }
@@ -51,6 +63,7 @@ public class Tile : MonoBehaviour
     IEnumerator PopRoutine()
     {
         float t = 0f;
+
         while (t < 0.075f)
         {
             t += Time.deltaTime;
@@ -59,6 +72,7 @@ public class Tile : MonoBehaviour
         }
 
         t = 0f;
+
         while (t < 0.075f)
         {
             t += Time.deltaTime;
@@ -71,7 +85,11 @@ public class Tile : MonoBehaviour
 
     public void Flip(State targetState, float delay)
     {
-        if (routine != null) StopCoroutine(routine);
+        if (routine != null)
+        {
+            StopCoroutine(routine);
+        }
+
         transform.localScale = Vector3.one;
         routine = StartCoroutine(FlipRoutine(targetState, delay));
     }
@@ -81,6 +99,7 @@ public class Tile : MonoBehaviour
         yield return new WaitForSeconds(delay);
 
         float t = 0f;
+
         while (t < 0.2f)
         {
             t += Time.deltaTime;
@@ -91,6 +110,7 @@ public class Tile : MonoBehaviour
         SetState(targetState);
 
         t = 0f;
+
         while (t < 0.2f)
         {
             t += Time.deltaTime;

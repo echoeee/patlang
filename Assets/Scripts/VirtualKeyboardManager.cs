@@ -9,7 +9,7 @@ public class VirtualKeyboardManager : MonoBehaviour
     private Board board;
     private Dictionary<char, Button> keys = new Dictionary<char, Button>();
     private Dictionary<char, Tile.State> states = new Dictionary<char, Tile.State>();
-    private Dictionary<Button, Color> originalButtonColors = new Dictionary<Button, Color>();
+    private Dictionary<Button, Color> originalColors = new Dictionary<Button, Color>();
 
     void Awake()
     {
@@ -18,38 +18,37 @@ public class VirtualKeyboardManager : MonoBehaviour
         foreach (Button btn in GetComponentsInChildren<Button>(true))
         {
             Image img = btn.GetComponent<Image>();
-            if (img != null && !originalButtonColors.ContainsKey(btn))
+
+            if (img != null && !originalColors.ContainsKey(btn))
             {
-                originalButtonColors.Add(btn, img.color);
+                originalColors.Add(btn, img.color);
             }
 
             TextMeshProUGUI t = btn.GetComponentInChildren<TextMeshProUGUI>();
+
             if (t != null && t.text.Length == 1)
             {
                 char c = char.ToLower(t.text[0]);
+
                 if (!keys.ContainsKey(c))
                 {
                     keys.Add(c, btn);
                     char temp = c;
-                    btn.onClick.AddListener(() => {
-                        if (board != null) board.OnCharClicked(temp);
-                    });
+                    btn.onClick.AddListener(() => board?.OnCharClicked(temp));
                 }
             }
             else
             {
-                string n = btn.gameObject.name.ToLower();
-                if (n.Contains("enter") || (t != null && t.text.ToLower() == "enter"))
+                string name = btn.gameObject.name.ToLower();
+
+                if (name.Contains("enter") || (t != null && t.text.ToLower() == "enter"))
                 {
-                    btn.onClick.AddListener(() => {
-                        if (board != null) board.OnEnterClicked();
-                    });
+                    btn.onClick.AddListener(() => board?.OnEnterClicked());
                 }
-                else if (n.Contains("backspace") || (t != null && t.text.ToLower() == "backspace"))
+
+                else if (name.Contains("backspace") || (t != null && t.text.ToLower() == "backspace"))
                 {
-                    btn.onClick.AddListener(() => {
-                        if (board != null) board.OnBackspaceClicked();
-                    });
+                    btn.onClick.AddListener(() => board?.OnBackspaceClicked());
                 }
             }
         }
@@ -57,8 +56,7 @@ public class VirtualKeyboardManager : MonoBehaviour
 
     public void HighlightKey(char letter)
     {
-        char c = char.ToLower(letter);
-        if (keys.TryGetValue(c, out Button btn) && btn != null)
+        if (keys.TryGetValue(char.ToLower(letter), out Button btn) && btn != null)
         {
             StartCoroutine(Flash(btn));
         }
@@ -78,29 +76,44 @@ public class VirtualKeyboardManager : MonoBehaviour
     public void UpdateKeyState(char letter, Tile.State newState, Tile.State correctState, Tile.State wrongSpotState)
     {
         char c = char.ToLower(letter);
-        if (!keys.TryGetValue(c, out Button btn) || btn == null) return;
+
+        if (!keys.TryGetValue(c, out Button btn) || btn == null)
+        {
+            return;
+        }
 
         if (states.TryGetValue(c, out Tile.State current))
         {
-            if (current == correctState) return;
-            if (current == wrongSpotState && newState != correctState) return;
+            if (current == correctState)
+            {
+                return;
+            }
+
+            if (current == wrongSpotState && newState != correctState)
+            {
+                return;
+            }
         }
 
         states[c] = newState;
-
         Image img = btn.GetComponent<Image>();
-        if (img != null) img.color = newState.fillColor;
+
+        if (img != null)
+        {
+            img.color = newState.fillColor;
+        }
     }
 
     public void ResetKeyboard()
     {
         states.Clear();
 
-        foreach (KeyValuePair<Button, Color> kvp in originalButtonColors)
+        foreach (KeyValuePair<Button, Color> kvp in originalColors)
         {
             if (kvp.Key != null)
             {
                 Image img = kvp.Key.GetComponent<Image>();
+
                 if (img != null)
                 {
                     img.color = kvp.Value;

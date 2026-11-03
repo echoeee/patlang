@@ -1,53 +1,41 @@
 using System.Collections;
 using System.Collections.Generic;
-using System.Text.RegularExpressions;
 using TMPro;
 using UnityEngine;
 
 public class Board : MonoBehaviour
 {
-    private Row[] rows;
-    private string[] solutions;
-    private string[] validWords;
-
-    private string word;
-    private string rawDefinitionEntry;
-    private string cleanDefinition;
-    private string partOfSpeech;
-
-    private int rowIndex;
-    private int columnIndex;
-
-    private bool gameOver;
-    private bool isAnimating;
-
+    [Header("References")]
     [SerializeField] private VirtualKeyboardManager keyboardManager;
     [SerializeField] private PopupManager popupManager;
     [SerializeField] private WordManager wordManager;
     [SerializeField] private PanelManager panelManager;
 
+    [Header("End Game UI")]
     [SerializeField] private GameObject endPopupPanel;
     [SerializeField] private TMP_Text endWordText;
     [SerializeField] private TMP_Text endClassText;
     [SerializeField] private TMP_Text endDefinitionText;
     [SerializeField] private GameObject viewResultsButton;
 
-    [Header("States")]
+    [Header("Tile States")]
     public Tile.State emptyState;
     public Tile.State occupiedState;
     public Tile.State correctState;
     public Tile.State wrongSpotState;
     public Tile.State incorrectState;
 
-    private static readonly Regex EntryHeaderRegex = new Regex(
-        @"^\s*(?:[a-zA-Z]+(?:[,;]\s*[a-zA-Z]+)*!?\s+)?(?:\([^)]+\)\s+)?(?<posBlock>(?:\d+\.\s*,\s*)*(?:\d+\.\s*)?(?:pron\.|conj\.|expr\.|gram\.|interrog\.|intrj\.|idiom\.|prep\.|adv\.|adj\.|v\.|n\.)(?:[,;]\s*(?:\d+\.\s*)*[a-z]+\.?)*)\s*",
-        RegexOptions.IgnoreCase | RegexOptions.Compiled
-    );
+    private Row[] rows;
+    private string[] solutions;
+    private string[] validWords;
+    private string targetWord;
+    private string cleanDefinition;
+    private string partOfSpeech;
 
-    private static readonly Regex PrimaryPosRegex = new Regex(
-        @"\b(pron|conj|expr|gram|interrog|intrj|idiom|prep|adv|adj|v|n)\.",
-        RegexOptions.IgnoreCase | RegexOptions.Compiled
-    );
+    private int rowIndex;
+    private int columnIndex;
+    private bool gameOver;
+    private bool isAnimating;
 
     private void Awake()
     {
@@ -56,8 +44,15 @@ public class Board : MonoBehaviour
 
     private void Start()
     {
-        if (endPopupPanel != null) endPopupPanel.SetActive(false);
-        if (viewResultsButton != null) viewResultsButton.SetActive(false);
+        if (endPopupPanel != null)
+        {
+            endPopupPanel.SetActive(false);
+        }
+
+        if (viewResultsButton != null)
+        {
+            viewResultsButton.SetActive(false);
+        }
 
         validWords = Resources.Load<TextAsset>("tagalog_all")?.text.Split('\n');
         solutions = Resources.Load<TextAsset>("tagalog_common")?.text.Split('\n');
@@ -66,92 +61,23 @@ public class Board : MonoBehaviour
         ClearBoard();
     }
 
-    private void LoadNewWord()
-    {
-        if (solutions != null && solutions.Length > 0)
-        {
-            word = solutions[Random.Range(0, solutions.Length)].ToLower().Trim();
-
-            if (wordManager != null)
-            {
-                rawDefinitionEntry = wordManager.GetDefinition(word);
-            }
-            else
-            {
-                rawDefinitionEntry = "No definition available.";
-            }
-
-            ParseDef(rawDefinitionEntry);
-
-            print("Word: " + word);
-            print("Part of Speech: " + partOfSpeech);
-            print("Definition: " + cleanDefinition);
-        }
-    }
-
-    private void ParseDef(string entry)
-    {
-        if (string.IsNullOrWhiteSpace(entry) || 
-            entry == "No definition available." || 
-            entry == "Definition not found.")
-        {
-            partOfSpeech = "";
-            cleanDefinition = entry ?? "";
-            return;
-        }
-
-        Match headerMatch = EntryHeaderRegex.Match(entry);
-
-        if (headerMatch.Success)
-        {
-            string posBlock = headerMatch.Groups["posBlock"].Value;
-            Match primaryPos = PrimaryPosRegex.Match(posBlock);
-
-            partOfSpeech = primaryPos.Success
-                ? MapTagToFullName(primaryPos.Groups[1].Value.ToLowerInvariant())
-                : "";
-
-            cleanDefinition = entry.Substring(headerMatch.Length).Trim();
-        }
-        else
-        {
-            partOfSpeech = "";
-            cleanDefinition = entry.Trim();
-        }
-    }
-
-    private string MapTagToFullName(string tag)
-    {
-        return tag switch
-        {
-            "adv"      => "adverb",
-            "pron"     => "pronoun",
-            "adj"      => "adjective",
-            "conj"     => "conjunction",
-            "expr"     => "expression",
-            "gram"     => "gram",
-            "prep"     => "preposition",
-            "interrog" => "interrogative",
-            "intrj"    => "interjection",
-            "idiom"    => "idiom",
-            "v"        => "verb",
-            "n"        => "noun",
-            _          => ""
-        };
-    }
-
     private void Update()
     {
-        if (gameOver || isAnimating || rows == null || rowIndex >= rows.Length) return;
+        if (gameOver || isAnimating || rows == null || rowIndex >= rows.Length)
+        {
+            return;
+        }
 
         if (Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter))
         {
             OnEnterClicked();
         }
+
         else if (Input.GetKeyDown(KeyCode.Backspace))
         {
             OnBackspaceClicked();
         }
+
         else
         {
             for (int i = 0; i < 26; i++)
@@ -159,7 +85,7 @@ public class Board : MonoBehaviour
                 if (Input.GetKeyDown(KeyCode.A + i))
                 {
                     char letter = (char)('a' + i);
-                    if (keyboardManager != null) keyboardManager.HighlightKey(letter);
+                    keyboardManager?.HighlightKey(letter);
                     OnCharClicked(letter);
                     break;
                 }
@@ -169,7 +95,11 @@ public class Board : MonoBehaviour
 
     public void OnCharClicked(char letter)
     {
-        if (gameOver || isAnimating || rowIndex >= rows.Length) return;
+        if (gameOver || isAnimating || rowIndex >= rows.Length)
+        {
+            return;
+        }
+
         Row row = rows[rowIndex];
 
         if (columnIndex < row.tiles.Length)
@@ -182,7 +112,11 @@ public class Board : MonoBehaviour
 
     public void OnBackspaceClicked()
     {
-        if (gameOver || isAnimating || rowIndex >= rows.Length) return;
+        if (gameOver || isAnimating || rowIndex >= rows.Length)
+        {
+            return;
+        }
+
         Row row = rows[rowIndex];
 
         columnIndex = Mathf.Max(columnIndex - 1, 0);
@@ -192,31 +126,22 @@ public class Board : MonoBehaviour
 
     public void OnEnterClicked()
     {
-        if (gameOver || isAnimating || rows == null || rowIndex >= rows.Length) return;
+        if (gameOver || isAnimating || rows == null || rowIndex >= rows.Length)
+        {
+            return;
+        }
+
         Row row = rows[rowIndex];
 
         if (columnIndex < row.tiles.Length)
         {
-            if (popupManager != null) popupManager.createPopup(
-                "Word must have 5 letters",
-                1f,
-                null,
-                null,
-                1
-            );
+            popupManager?.createPopup("Word must have 5 letters", 1f, null, null, 1);
             return;
         }
 
-
         if (!IsValidWord(row.word))
         {
-            if (popupManager != null) popupManager.createPopup(
-                "Invalid Word",
-                1f,
-                new Color32(181, 159, 59, 255),
-                new Color32(181, 159, 59, 255),
-                1
-            );
+            popupManager?.createPopup("Invalid Word", 1f, new Color32(181, 159, 59, 255), new Color32(181, 159, 59, 255), 1);
             return;
         }
 
@@ -226,20 +151,17 @@ public class Board : MonoBehaviour
     private IEnumerator SubmitRowRoutine(Row row)
     {
         isAnimating = true;
-        string remaining = word;
+        string remaining = targetWord;
         Tile.State[] states = new Tile.State[row.tiles.Length];
 
         for (int i = 0; i < row.tiles.Length; i++)
         {
             char c = char.ToLower(row.tiles[i].letter);
-            if (c == word[i])
+
+            if (c == targetWord[i])
             {
                 states[i] = correctState;
                 remaining = remaining.Remove(i, 1).Insert(i, " ");
-            }
-            else if (!word.Contains(c))
-            {
-                states[i] = incorrectState;
             }
         }
 
@@ -248,12 +170,14 @@ public class Board : MonoBehaviour
             if (states[i] == null)
             {
                 char c = char.ToLower(row.tiles[i].letter);
+
                 if (remaining.Contains(c))
                 {
                     states[i] = wrongSpotState;
                     int idx = remaining.IndexOf(c);
                     remaining = remaining.Remove(idx, 1).Insert(idx, " ");
                 }
+
                 else
                 {
                     states[i] = incorrectState;
@@ -278,23 +202,9 @@ public class Board : MonoBehaviour
 
         if (HasWon(row))
         {
-            if (popupManager != null) popupManager.createPopup(
-                "Guessed",
-                1f,
-                new Color32(83, 141, 78, 255),
-                new Color32(83, 141, 78, 255),
-                2
-            );
-
-            if (SaveManager.Instance != null)
-            {
-                SaveManager.Instance.RecordWin();
-            }
-
-            gameOver = true;
-            isAnimating = false;
-
-            ShowEndScreen();
+            popupManager?.createPopup("Guessed", 1f, new Color32(83, 141, 78, 255), new Color32(83, 141, 78, 255), 2);
+            SaveManager.Instance?.RecordWin();
+            EndGame();
             yield break;
         }
 
@@ -303,36 +213,40 @@ public class Board : MonoBehaviour
 
         if (rowIndex >= rows.Length)
         {
-            if (popupManager != null) popupManager.createPopup(
-                "Word was: " + word.ToUpper(),
-                2f,
-                new Color32(138, 43, 226, 255),
-                new Color32(138, 43, 226, 255),
-                2
-            );
-
-            gameOver = true;
-
-            if (SaveManager.Instance != null)
-            {
-                SaveManager.Instance.RecordLoss();
-            }
-
-            ShowEndScreen();
+            popupManager?.createPopup("Word was: " + targetWord.ToUpper(), 2f, new Color32(138, 43, 226, 255), new Color32(138, 43, 226, 255), 2);
+            SaveManager.Instance?.RecordLoss();
+            EndGame();
         }
 
         isAnimating = false;
     }
 
-    private void ShowEndScreen()
+    private void EndGame()
     {
-        if (endWordText != null) endWordText.text = word.ToUpper();
-        if (endClassText != null) endClassText.text = partOfSpeech;
-        if (endDefinitionText != null) endDefinitionText.text = cleanDefinition;
+        gameOver = true;
+        isAnimating = false;
 
-        panelManager.OpenEnd();
+        if (endWordText != null)
+        {
+            endWordText.text = targetWord.ToUpper();
+        }
 
-        if (viewResultsButton != null) viewResultsButton.SetActive(true);
+        if (endClassText != null)
+        {
+            endClassText.text = partOfSpeech;
+        }
+
+        if (endDefinitionText != null)
+        {
+            endDefinitionText.text = cleanDefinition;
+        }
+
+        panelManager?.OpenEnd();
+
+        if (viewResultsButton != null)
+        {
+            viewResultsButton.SetActive(true);
+        }
 
         if (keyboardManager != null)
         {
@@ -341,11 +255,68 @@ public class Board : MonoBehaviour
         }
     }
 
-    public void PlayAgain()
-    {   
-        panelManager.ClosePanel();
+    private void LoadNewWord()
+    {
+        if (solutions == null || solutions.Length == 0)
+        {
+            return;
+        }
 
-        if (viewResultsButton != null) viewResultsButton.SetActive(false);
+        targetWord = solutions[Random.Range(0, solutions.Length)].ToLower().Trim();
+        string rawDef = wordManager != null ? wordManager.GetDefinition(targetWord) : "No definition available.";
+        string lower = rawDef.ToLower();
+
+        if (lower.StartsWith("adv.") || lower.Contains(" adv."))
+        {
+            partOfSpeech = "adverb";
+        }
+
+        else if (lower.StartsWith("pron.") || lower.Contains(" pron."))
+        {
+            partOfSpeech = "pronoun";
+        }
+
+        else if (lower.StartsWith("adj.") || lower.Contains(" adj."))
+        {
+            partOfSpeech = "adjective";
+        }
+
+        else if (lower.StartsWith("v.") || lower.Contains(" v."))
+        {
+            partOfSpeech = "verb";
+        }
+
+        else if (lower.StartsWith("n.") || lower.Contains(" n."))
+        {
+            partOfSpeech = "noun";
+        }
+
+        else
+        {
+            partOfSpeech = "";
+        }
+
+        int spaceIdx = rawDef.IndexOf(' ');
+
+        if (spaceIdx > 0 && partOfSpeech != "")
+        {
+            cleanDefinition = rawDef.Substring(spaceIdx + 1).Trim();
+        }
+
+        else
+        {
+            cleanDefinition = rawDef.Trim();
+        }
+    }
+
+    public void PlayAgain()
+    {
+        panelManager?.ClosePanel();
+
+        if (viewResultsButton != null)
+        {
+            viewResultsButton.SetActive(false);
+        }
 
         if (keyboardManager != null)
         {
@@ -356,18 +327,25 @@ public class Board : MonoBehaviour
         ClearBoard();
     }
 
-    bool HasWon(Row row)
+    private bool HasWon(Row row)
     {
         foreach (Tile t in row.tiles)
         {
-            if (t.state != correctState) return false;
+            if (t.state != correctState)
+            {
+                return false;
+            }
         }
         return true;
     }
 
-    void ClearBoard()
+    private void ClearBoard()
     {
-        if (rows == null) return;
+        if (rows == null)
+        {
+            return;
+        }
+
         foreach (Row r in rows)
         {
             foreach (Tile t in r.tiles)
@@ -376,22 +354,38 @@ public class Board : MonoBehaviour
                 t.SetState(emptyState);
             }
         }
+
         rowIndex = 0;
         columnIndex = 0;
         gameOver = false;
         isAnimating = false;
 
-        if (endPopupPanel != null) endPopupPanel.SetActive(false);
-        if (viewResultsButton != null) viewResultsButton.SetActive(false);
+        if (endPopupPanel != null)
+        {
+            endPopupPanel.SetActive(false);
+        }
+
+        if (viewResultsButton != null)
+        {
+            viewResultsButton.SetActive(false);
+        }
     }
 
-    bool IsValidWord(string target)
+    private bool IsValidWord(string target)
     {
-        if (validWords == null) return false;
+        if (validWords == null)
+        {
+            return false;
+        }
+
         string formatted = target.ToLower().Trim();
+
         foreach (string w in validWords)
         {
-            if (w.Trim() == formatted) return true;
+            if (w.Trim() == formatted)
+            {
+                return true;
+            }
         }
         return false;
     }

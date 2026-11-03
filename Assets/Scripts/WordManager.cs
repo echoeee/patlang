@@ -16,6 +16,7 @@ public class WordManager : MonoBehaviour
     private void LoadDictionary()
     {
         jsonFile = Resources.Load<TextAsset>(JSON_FILE_NAME);
+
         if (jsonFile != null)
         {
             definitions = JsonSerializer.Deserialize<Dictionary<string, string>>(jsonFile.text);
@@ -26,7 +27,9 @@ public class WordManager : MonoBehaviour
     public string GetDefinition(string word)
     {
         if (definitions == null || string.IsNullOrWhiteSpace(word))
+        {
             return null;
+        } 
 
         string key = word.Trim().ToLowerInvariant();
 
@@ -41,7 +44,9 @@ public class WordManager : MonoBehaviour
     public bool HasDefinition(string word)
     {
         if (definitions == null || string.IsNullOrWhiteSpace(word))
+        {
             return false;
+        }
 
         return definitions.ContainsKey(word.Trim().ToLowerInvariant());
     }
