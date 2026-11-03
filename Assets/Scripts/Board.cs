@@ -118,7 +118,6 @@ public class Board : MonoBehaviour
         }
 
         Row row = rows[rowIndex];
-
         columnIndex = Mathf.Max(columnIndex - 1, 0);
         row.tiles[columnIndex].SetLetter('\0');
         row.tiles[columnIndex].SetState(emptyState);
@@ -281,6 +280,41 @@ public class Board : MonoBehaviour
             partOfSpeech = "adjective";
         }
 
+        else if (lower.StartsWith("conj.") || lower.Contains(" conj."))
+        {
+            partOfSpeech = "conjunction";
+        }
+
+        else if (lower.StartsWith("expr.") || lower.Contains(" expr."))
+        {
+            partOfSpeech = "expression";
+        }
+
+        else if (lower.StartsWith("gram.") || lower.Contains(" gram."))
+        {
+            partOfSpeech = "gram";
+        }
+
+        else if (lower.StartsWith("prep.") || lower.Contains(" prep."))
+        {
+            partOfSpeech = "preposition";
+        }
+
+        else if (lower.StartsWith("interrog.") || lower.Contains(" interrog."))
+        {
+            partOfSpeech = "interrogative";
+        }
+
+        else if (lower.StartsWith("intrj.") || lower.Contains(" intrj."))
+        {
+            partOfSpeech = "interjection";
+        }
+
+        else if (lower.StartsWith("idiom.") || lower.Contains(" idiom."))
+        {
+            partOfSpeech = "idiom";
+        }
+
         else if (lower.StartsWith("v.") || lower.Contains(" v."))
         {
             partOfSpeech = "verb";
@@ -336,6 +370,7 @@ public class Board : MonoBehaviour
                 return false;
             }
         }
+
         return true;
     }
 
@@ -379,7 +414,6 @@ public class Board : MonoBehaviour
         }
 
         string formatted = target.ToLower().Trim();
-
         foreach (string w in validWords)
         {
             if (w.Trim() == formatted)
